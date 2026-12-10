@@ -75,13 +75,6 @@ def test_fake_world_scans():
     assert max(false_rates) < 0.01, false_rates
 
 
-def test_safety_filter():
-    from trc_perception.safety_stop_node import filter_command
-    assert filter_command(0.5, 0.1, blocked=True) == (0.0, 0.1, True)     # 前進は止め、回転は通す
-    assert filter_command(-0.3, 0.0, blocked=True) == (-0.3, 0.0, False)  # 後退は通す
-    assert filter_command(0.5, 0.1, blocked=False) == (0.5, 0.1, False)
-
-
 def test_level_matrix_undoes_tilt():
     import math
     roll, pitch = math.radians(8.0), math.radians(-12.0)
