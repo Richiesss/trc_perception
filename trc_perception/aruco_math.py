@@ -1,7 +1,7 @@
 """ArUco マーカーの検出（ROS に依存しない）。
 
 大会のマーカーは DICT_7x7_1000。検出したマーカーは、ローバー基準（base_link）の位置 (x, y, z) と ID にして、
-/aruco/detections（PointCloud2、フィールド x, y, z, id）に出す。実機（aruco_detector_node）も
+/perception/aruco/detections（PointCloud2、フィールド x, y, z, id）に出す。実機（aruco_detector_node）も
 シミュレーター（trc_sim の fake_camera.py）も同じ形で出すので、使う側（mission_node）は区別しない。
 
   detect_markers()    実機用：画像から OpenCV（cv2.aruco）で見つけ、カメラ座標の位置を求める

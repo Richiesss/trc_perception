@@ -5,7 +5,7 @@
 入力:  /camera/image_raw    sensor_msgs/Image（mono8 / bgr8 / rgb8）
        /camera/camera_info  sensor_msgs/CameraInfo（焦点距離・ゆがみ。カメラの校正で求める）
        TF            base_link → カメラの光学座標系（画像の header.frame_id）
-出力:  /aruco/detections  sensor_msgs/PointCloud2（base_link 基準、フィールド x, y, z, id）
+出力:  /perception/aruco/detections  sensor_msgs/PointCloud2（base_link 基準、フィールド x, y, z, id）
        シミュレーター（fake_sensors_node）も同じ形で出す。mission_node が map 座標に直して位置を求める。
 
 処理が重いときは max_rate [Hz] まで間引く（Jetson で全フレームは要らない。マーカーは止まっている）。
@@ -55,7 +55,7 @@ class ArucoDetector(Node):
         self.last = 0.0
         self.tf = Buffer()
         self.tf_listener = TransformListener(self.tf, self)
-        self.pub = self.create_publisher(PointCloud2, '/aruco/detections', 10)
+        self.pub = self.create_publisher(PointCloud2, '/perception/aruco/detections', 10)
         self.create_subscription(CameraInfo, '/camera/camera_info', self.on_info, 5)
         self.create_subscription(Image, '/camera/image_raw', self.on_image, 2)
         self.seen = set()

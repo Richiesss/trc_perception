@@ -3,7 +3,7 @@
   ros2 launch trc_perception perception.launch.py
   ros2 launch trc_perception perception.launch.py stop_distance:=1.0
 
-前方の障害物で前進を止める安全停止は、走行計画・追従（trc_navigation）が /obstacles/stop を見てやる
+前方の障害物で前進を止める安全停止は、走行計画・追従（trc_navigation）が /perception/obstacles/stop を見てやる
 （ハード担当の設計資料 ros2-topics.md で、/cmd_vel_auto を出すのは走行計画・追従のため）。
 
 出力は trc_perception/obstacle_detector_node.py の説明を参照。
@@ -20,7 +20,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('cloud_topic', default_value='/unilidar/cloud'),
         DeclareLaunchArgument('stop_distance', default_value='1.5',
-                              description='前方の障害物がこれより近いと /obstacles/stop を true にする [m]'),
+                              description='前方の障害物がこれより近いと /perception/obstacles/stop を true にする [m]'),
         DeclareLaunchArgument('corridor_width', default_value='1.0',
                               description='前方を見る帯の幅 [m]（ローバーの幅＋余裕）'),
         DeclareLaunchArgument('imu_topic', default_value='/unilidar/imu',

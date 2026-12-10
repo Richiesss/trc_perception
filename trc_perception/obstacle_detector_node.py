@@ -4,21 +4,21 @@
   /unilidar/cloud   sensor_msgs/PointCloud2（LiDAR 座標。TF で base_link に直す）
   /unilidar/imu     sensor_msgs/Imu（加速度計で重力の向きを求め、車体の傾きを打ち消す。level_with_imu）
 出力（すべて base_link 座標）:
-  /obstacles/points          sensor_msgs/PointCloud2  障害物の点
-  /obstacles/ground          sensor_msgs/PointCloud2  地面とみなした点（表示用、publish_ground）
-  /obstacles/front_distance  std_msgs/Float32         前方の帯に入った障害物までの距離 [m]。なければ corridor_length
-  /obstacles/stop            std_msgs/Bool            front_distance < stop_distance のとき true
+  /perception/obstacles/points          sensor_msgs/PointCloud2  障害物の点
+  /perception/obstacles/ground          sensor_msgs/PointCloud2  地面とみなした点（表示用、publish_ground）
+  /perception/obstacles/front_distance  std_msgs/Float32         前方の帯に入った障害物までの距離 [m]。なければ corridor_length
+  /perception/obstacles/stop            std_msgs/Bool            front_distance < stop_distance のとき true
                                                       （一度 true になったら stop_distance + release_margin まで空くと false）
-  /obstacles/corridor        visualization_msgs/Marker 前方の帯（緑：空いている／赤：止まるべき）
-  /terrain/tilt              geometry_msgs/Vector3Stamped 車体の傾き [度]（x = roll 左が上で正、y = pitch 機首下げで正）
-  /terrain/points            sensor_msgs/PointCloud2  地形の点（地面＋急な斜面。岩などの物は除く）。高さの地図を作るのに使う
-  /lidar/degenerate          std_msgs/Bool            点群に手がかり（地面以外の物）がほとんどない
+  /perception/obstacles/corridor        visualization_msgs/Marker 前方の帯（緑：空いている／赤：止まるべき）
+  /perception/terrain/tilt              geometry_msgs/Vector3Stamped 車体の傾き [度]（x = roll 左が上で正、y = pitch 機首下げで正）
+  /perception/terrain/points            sensor_msgs/PointCloud2  地形の点（地面＋急な斜面。岩などの物は除く）。高さの地図を作るのに使う
+  /perception/lidar/degenerate          std_msgs/Bool            点群に手がかり（地面以外の物）がほとんどない
                                                       （LiDAR オドメトリが前後・左右の動きを読めない。odom_to_twist が使う）
-  /obstacles/static          sensor_msgs/PointCloud2  障害物の点から、動いている物の点を除いたもの（地図に書きためる用）
-  /obstacles/moving          sensor_msgs/PointCloud2  動いている物（ほかのチームのローバーなど）。1 点が 1 台で、
+  /perception/obstacles/static          sensor_msgs/PointCloud2  障害物の点から、動いている物の点を除いたもの（地図に書きためる用）
+  /perception/obstacles/moving          sensor_msgs/PointCloud2  動いている物（ほかのチームのローバーなど）。1 点が 1 台で、
                                                       フィールドは x, y（中心）, vx, vy（速さ [m/s]、base_link の向き）,
                                                       radius [m], id
-  /obstacles/moving_markers  visualization_msgs/MarkerArray 動いている物の表示（円柱と、速さの矢印）
+  /perception/obstacles/moving_markers  visualization_msgs/MarkerArray 動いている物の表示（円柱と、速さの矢印）
 
 動く物（tracker.py）: 障害物の点を odom 座標でかたまりに分けて追いかけ、動いているかたまりを見分ける。
 
@@ -104,17 +104,17 @@ class ObstacleDetector(Node):
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
 
-        self.obs_pub = self.create_publisher(PointCloud2, '/obstacles/points', 5)
-        self.ground_pub = self.create_publisher(PointCloud2, '/obstacles/ground', 5)
-        self.dist_pub = self.create_publisher(Float32, '/obstacles/front_distance', 10)
-        self.stop_pub = self.create_publisher(Bool, '/obstacles/stop', 10)
-        self.marker_pub = self.create_publisher(Marker, '/obstacles/corridor', 5)
-        self.tilt_pub = self.create_publisher(Vector3Stamped, '/terrain/tilt', 10)
-        self.degenerate_pub = self.create_publisher(Bool, '/lidar/degenerate', 10)
-        self.terrain_pub = self.create_publisher(PointCloud2, '/terrain/points', 5)
-        self.static_pub = self.create_publisher(PointCloud2, '/obstacles/static', 5)
-        self.moving_pub = self.create_publisher(PointCloud2, '/obstacles/moving', 5)
-        self.moving_marker_pub = self.create_publisher(MarkerArray, '/obstacles/moving_markers', 5)
+        self.obs_pub = self.create_publisher(PointCloud2, '/perception/obstacles/points', 5)
+        self.ground_pub = self.create_publisher(PointCloud2, '/perception/obstacles/ground', 5)
+        self.dist_pub = self.create_publisher(Float32, '/perception/obstacles/front_distance', 10)
+        self.stop_pub = self.create_publisher(Bool, '/perception/obstacles/stop', 10)
+        self.marker_pub = self.create_publisher(Marker, '/perception/obstacles/corridor', 5)
+        self.tilt_pub = self.create_publisher(Vector3Stamped, '/perception/terrain/tilt', 10)
+        self.degenerate_pub = self.create_publisher(Bool, '/perception/lidar/degenerate', 10)
+        self.terrain_pub = self.create_publisher(PointCloud2, '/perception/terrain/points', 5)
+        self.static_pub = self.create_publisher(PointCloud2, '/perception/obstacles/static', 5)
+        self.moving_pub = self.create_publisher(PointCloud2, '/perception/obstacles/moving', 5)
+        self.moving_marker_pub = self.create_publisher(MarkerArray, '/perception/obstacles/moving_markers', 5)
         self.create_subscription(PointCloud2, 'pointcloud', self.on_cloud, 5)
         if self.level_with_imu:
             self.create_subscription(Imu, 'imu', self.on_imu, 50)
