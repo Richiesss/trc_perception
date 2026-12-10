@@ -1,6 +1,6 @@
 # trc_perception
 
-障害物検出・安全停止・ArUco マーカー検出
+周辺認識：障害物検出・ArUco マーカー検出（前方の障害物で止める安全停止は走行計画・追従の trc_navigation）
 
 鳥取ローバーチャレンジ 2027 のローバーのソフトの 1 機能（ROS 2 Jazzy）。
 ワークスペースのそろえ方・ほかの機能とのつなぎ方（I/F 表）・試験の回し方は [trc2027-rover](https://github.com/Richiesss/trc2027-rover) を参照。
